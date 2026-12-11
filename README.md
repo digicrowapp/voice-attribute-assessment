@@ -83,7 +83,6 @@ uvicorn app.main:app --reload       # on :8000
 ## A couple of notes
 
 - **Use the provided key** (see `SETUP.md`) for your AI usage — it's how we keep the assessment consistent for everyone.
-- **Speed and depth matter more than completion** — go deep on the interesting parts, and narrate your thinking to the AI as you go.
 - The AI is a collaborator, not an oracle — we love to see you push back on it.
 
 Good luck, and have fun with it.
