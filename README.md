@@ -48,7 +48,7 @@ Build a service around the attribute you chose:
 - **Privacy** — treat audio as PII; don't persist it beyond the request. Note how you ensure that.
 - **Portability** — runs via `docker compose up` with no external deps beyond public model weights.
 
-## Bonus (only if you have time)
+## Bonus
 
 - **Real-time streaming** — a WebSocket endpoint emitting progressive predictions as chunks arrive.
 - **A second attribute** — add one of the other two.
