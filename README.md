@@ -80,12 +80,10 @@ uvicorn app.main:app --reload       # on :8000
 
 `pyannote.audio` · `SpeechBrain` · `openSMILE` · `librosa` · `Whisper` · `FastAPI` · `ffmpeg` · Mozilla Common Voice · VoxCeleb — but use anything you like.
 
-## How this is evaluated
+## A couple of notes
 
-We read the **transcript of how you worked with the AI** — how you framed the problem, chose a model/approach and *why*, decomposed the work, verified outputs, debugged, and the depth of understanding behind your prompts. **Speed and depth matter; completion does not.** Narrate your thinking to the AI as you go.
-
-A couple of ground rules:
-- **Use the provided key** (see `SETUP.md`) — all AI usage must go through it, that's how we see your session. Working around it means we can't evaluate you.
+- **Use the provided key** (see `SETUP.md`) for your AI usage — it's how we keep the assessment consistent for everyone.
+- **Speed and depth matter more than completion** — go deep on the interesting parts, and narrate your thinking to the AI as you go.
 - The AI is a collaborator, not an oracle — we love to see you push back on it.
 
 Good luck, and have fun with it.
