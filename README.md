@@ -43,7 +43,7 @@ Build a service around the attribute you chose:
 
 **Time:** up to **6 hours** · **AI:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [SETUP.md](https://github.com/digicrowapp/voice-attribute-assessment/blob/main/SETUP.md)). Use it however you'd actually work.
 
-- **Logistics context** — calls have truck/warehouse/road noise. Degrade gracefully and surface `audio_quality` rather than silently returning garbage.
+- **Real-world audio** — calls have background, road, and environmental noise. Degrade gracefully and surface `audio_quality` rather than silently returning garbage.
 - **Latency** — aim for end-to-end inference under **500ms** on a 5-second chunk.
 - **Privacy** — treat audio as PII; don't persist it beyond the request. Note how you ensure that.
 - **Portability** — runs via `docker compose up` with no external deps beyond public model weights.
