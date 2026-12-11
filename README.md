@@ -1,64 +1,91 @@
-# Webhook Relay — Dialflo Engineering Assessment
+# Caller Attribute Inference — Dialflo Engineering Assessment
 
-Welcome, and thanks for taking the time. This is a **take-home-style assessment you do live with an AI assistant**. We care far more about *how you think and how you drive the tools* than about a polished, finished product.
+Thanks for taking the time. This is a **hands-on, AI-assisted build**. We care far more about *how you think, how fast you move, and how deep you go* than about a finished, polished product. **It's completely fine not to "finish"** — we're measuring speed and depth, not completion.
 
-**Time:** up to **4 hours** · **Tooling:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [`SETUP.md`](SETUP.md)).
+**Time:** up to **6 hours** · **AI:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [`SETUP.md`](SETUP.md)). Use it however you'd actually work.
 
 ---
 
-## The problem
+## Background
 
-You're building the backend for a service that sits between an **unreliable upstream** (it sends us webhooks) and a **downstream consumer** (we must deliver those events to it). Real upstreams misbehave, and this one is no exception — it will send you:
+We build voice AI agents that handle inbound and outbound calls for logistics companies. To personalize an interaction, our agents need to infer **caller attributes from audio alone**, with no prior data about the contact. Your task is a backend service that takes caller audio and returns an estimated attribute, with a confidence score.
 
-- **duplicate** deliveries of the same event,
-- events **out of order**,
-- **bursts** that arrive faster than downstream can accept,
-- the occasional **malformed** payload.
+## Your task
 
-Downstream is also imperfect: it sometimes returns `5xx` / times out and must be retried.
+**Pick ONE** of these to implement well — your choice itself tells us how you think:
 
-Your job: make the relay **reliable** in the face of all this. A rough target for "done":
+1. **Gender** — `male | female | unknown`
+2. **Age bracket** — `18-30 | 31-45 | 46-60 | 60+ | unknown`
+3. **Language / accent** — best-effort language or accent of the speaker
 
-1. **Idempotency** — the same event is delivered downstream at most once, even if the upstream sends it five times.
-2. **Retries with backoff** — transient downstream failures are retried sensibly (not a tight loop).
-3. **Dead-letter path** — events that can't be delivered after N attempts (or are malformed) land somewhere we can inspect, not `/dev/null`.
-4. **Backpressure** — a burst doesn't knock the service over or lose events.
-5. **Observability** — someone on-call can answer "what happened to event X?" from logs/metrics/an endpoint.
+Build a service around the attribute you chose:
 
-There is **no single correct design.** State your assumptions, make tradeoffs, and build something you'd be comfortable owning in production.
+- **Task 1 — Audio ingestion.** Accept audio over HTTP (`multipart` upload is fine). Handle real-world conditions: noisy environments, compressed codecs.
+- **Task 2 — Inference.** Estimate your chosen attribute from the audio. Any approach: a pretrained model, acoustic feature extraction, or a hybrid pipeline. Reason about your choice.
+- **Task 3 — API.** Expose a clean `POST /analyze` returning the contract below, with a confidence score and an `audio_quality` flag. Low-latency enough for real-time calls.
+- **Task 4 — A simple UI.** A small page where someone can **record or upload audio and see the prediction + confidence**. Wire it front-to-back. Keep it minimal — function over polish.
+- **Task 5 — Reliability & ops.** Fail gracefully, add basic logging/timing, and containerize (`docker compose up` should work with only public model weights).
+
+### API contract
+
+`POST /analyze` — multipart audio upload. Return the attribute you implemented; leave the others as `"unknown"`.
+
+```json
+{
+  "contact_id": "uuid",
+  "gender":      { "prediction": "male|female|unknown", "confidence": 0.87 },
+  "age_bracket": { "prediction": "18-30|31-45|46-60|60+|unknown", "confidence": 0.63 },
+  "language":    { "prediction": "en|hi|...|unknown", "confidence": 0.5 },
+  "processing_ms": 142,
+  "audio_quality": "good|degraded|insufficient"
+}
+```
+
+## Constraints & considerations
+
+- **Logistics context** — calls have truck/warehouse/road noise. Degrade gracefully and surface `audio_quality` rather than silently returning garbage.
+- **Latency** — aim for end-to-end inference under **500ms** on a 5-second chunk.
+- **Privacy** — treat audio as PII; don't persist it beyond the request. Note how you ensure that.
+- **Portability** — runs via `docker compose up` with no external deps beyond public model weights.
+
+## Bonus (only if you have time)
+
+- **Real-time streaming** — a WebSocket endpoint emitting progressive predictions as chunks arrive.
+- **A second attribute** — add one of the other two.
+- **Eval harness** — a script that runs your model against a public dataset (e.g. Mozilla Common Voice) and prints accuracy + confidence calibration.
 
 ## What's here
 
 ```
 app/
-  main.py      FastAPI app — the inbound webhook endpoint (skeleton + TODOs)
-  relay.py     the core relay logic — idempotency / retry / DLQ (stubs for you)
-  models.py    the event shape
-sim/
-  upstream.py  a flaky upstream that fires webhooks at your service (duplicates,
-               out-of-order, bursts, malformed) — use it to exercise your work
-  downstream.py a downstream consumer that sometimes fails — your relay forwards here
+  main.py        FastAPI skeleton — POST /analyze returning the contract (stubbed)
+  inference.py   predict() — IMPLEMENT your chosen attribute here
+  audio.py       audio loading/decoding helpers (stubs)
 tests/
-  test_relay.py  a couple of (currently failing) tests to anchor you
+  test_analyze.py  a stub test to extend
+samples/
+  README.md      how to grab a sample audio clip (we don't ship audio)
+Dockerfile, docker-compose.yml, requirements.txt
 ```
 
 ## Running it
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload            # your relay, on :8000
-python -m sim.downstream                 # the downstream consumer, on :9000
-python -m sim.upstream                   # fires webhooks at your relay
-pytest                                   # the stub tests
+uvicorn app.main:app --reload       # on :8000
+# then POST an audio file to /analyze, and build your UI against it
 ```
+
+## Suggested tools
+
+`pyannote.audio` · `SpeechBrain` · `openSMILE` · `librosa` · `Whisper` · `FastAPI` · `ffmpeg` · Mozilla Common Voice · VoxCeleb — but use anything you like.
 
 ## How this is evaluated
 
-We read the **transcript of how you worked with the AI** — your prompts, how you decompose the problem, how you verify the AI's output, how you debug when the simulator surprises you, and the engineering judgment you show. You do **not** need to submit code or finish everything. Work the way you actually work. Narrate your thinking to the AI as you go.
+We read the **transcript of how you worked with the AI** — how you framed the problem, chose a model/approach and *why*, decomposed the work, verified outputs, debugged, and the depth of understanding behind your prompts. **Speed and depth matter; completion does not.** Narrate your thinking to the AI as you go.
 
-A few ground rules:
-- **Use the provided key** (see `SETUP.md`). All model usage must go through it — that's how we see your session. Working around it means we can't evaluate you, which is an automatic no.
-- Use any editor, any approach. The AI is a collaborator, not an oracle — we're glad to see you disagree with it.
-- Don't worry about secrets, deployment, or auth beyond what the problem needs.
+A couple of ground rules:
+- **Use the provided key** (see `SETUP.md`) — all AI usage must go through it, that's how we see your session. Working around it means we can't evaluate you.
+- The AI is a collaborator, not an oracle — we love to see you push back on it.
 
-Good luck — have fun with it.
+Good luck, and have fun with it.

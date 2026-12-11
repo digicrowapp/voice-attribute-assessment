@@ -1,18 +1,25 @@
-"""Inbound webhook endpoint.
+"""POST /analyze — take caller audio, return estimated attributes.
 
-The upstream POSTs events to `/webhook`. We hand each one to the Relay. Note the upstream
-sometimes sends malformed bodies that won't match `WebhookEvent` — decide what the right
-behaviour is (reject? dead-letter? something else?) rather than letting it 500.
+The skeleton wires the request/response and timing; the real work is in audio.py
+(decode + quality) and inference.py (your model). It returns the full contract so
+the shape is stable even though only the attribute you implement will be populated.
+
+Privacy: the uploaded bytes live only for the duration of the request — do not
+persist them. (Document how you guarantee this in your README.)
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, Request
+import time
+import uuid
 
-from app.models import WebhookEvent
-from app.relay import Relay
+from fastapi import FastAPI, File, UploadFile
 
-app = FastAPI(title="Webhook Relay")
-relay = Relay()
+from app.audio import assess_quality, load_audio
+from app.inference import Predictor
+from app.models import AnalyzeResponse
+
+app = FastAPI(title="Caller Attribute Inference")
+predictor = Predictor()
 
 
 @app.get("/healthz")
@@ -20,17 +27,23 @@ async def healthz() -> dict:
     return {"ok": True}
 
 
-@app.post("/webhook")
-async def webhook(request: Request):
-    # Deliberately permissive: parse the raw body yourself so you can decide how to treat
-    # malformed payloads. (A stricter `event: WebhookEvent` signature would auto-422 them —
-    # is that what you want here?)
-    body = await request.json()
-    event = WebhookEvent(**body)
-    await relay.handle(event)
-    return {"accepted": True}
+@app.post("/analyze", response_model=AnalyzeResponse)
+async def analyze(audio: UploadFile = File(...)) -> AnalyzeResponse:
+    t0 = time.perf_counter()
+    raw = await audio.read()
 
+    # TODO: decode + quality-check (see audio.py). Handle failures gracefully —
+    # a bad upload should return audio_quality="insufficient", not a 500.
+    wave, sr = load_audio(raw)
+    quality = assess_quality(wave, sr)
 
-@app.get("/stats")
-async def stats() -> dict:
-    return relay.stats()
+    attrs = predictor.predict(wave, sr)
+
+    return AnalyzeResponse(
+        contact_id=str(uuid.uuid4()),
+        gender=attrs["gender"],
+        age_bracket=attrs["age_bracket"],
+        language=attrs["language"],
+        processing_ms=int((time.perf_counter() - t0) * 1000),
+        audio_quality=quality,
+    )
