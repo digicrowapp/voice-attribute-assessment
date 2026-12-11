@@ -8,7 +8,7 @@ Thanks for taking the time. This is a **hands-on, AI-assisted build**. We care f
 
 ## Background
 
-We build voice AI agents that handle inbound and outbound calls for logistics companies. To personalize an interaction, our agents need to infer **caller attributes from audio alone**, with no prior data about the contact. Your task is a backend service that takes caller audio and returns an estimated attribute, with a confidence score.
+We build voice AI agents that handle inbound and outbound calls. To personalize an interaction, our agents need to infer **caller attributes from audio alone**, with no prior data about the contact. Your task is a backend service that takes caller audio and returns an estimated attribute, with a confidence score.
 
 ## Your task
 
