@@ -80,9 +80,8 @@ uvicorn app.main:app --reload       # on :8000
 
 `pyannote.audio` · `SpeechBrain` · `openSMILE` · `librosa` · `Whisper` · `FastAPI` · `ffmpeg` · Mozilla Common Voice · VoxCeleb — but use anything you like.
 
-## A couple of notes
+## A note
 
-- **Use the provided key** (see `SETUP.md`) for your AI usage — it's how we keep the assessment consistent for everyone.
-- The AI is a collaborator, not an oracle — we love to see you push back on it.
+**Use the provided key** (see `SETUP.md`) for your AI usage — it's how we keep the assessment consistent for everyone.
 
 Good luck, and have fun with it.
