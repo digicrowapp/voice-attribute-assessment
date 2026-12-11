@@ -2,8 +2,6 @@
 
 Thanks for taking the time. This is a **hands-on, AI-assisted build**. We care far more about *how you think, how fast you move, and how deep you go* than about a finished, polished product. **It's completely fine not to "finish"** — we're measuring speed and depth, not completion.
 
-**Time:** up to **6 hours** · **AI:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [`SETUP.md`](SETUP.md)). Use it however you'd actually work.
-
 ---
 
 ## Background
@@ -42,6 +40,8 @@ Build a service around the attribute you chose:
 ```
 
 ## Constraints & considerations
+
+**Time:** up to **6 hours** · **AI:** [Gemini CLI](https://github.com/google-gemini/gemini-cli) routed through a key we give you (see [SETUP.md](https://github.com/digicrowapp/voice-attribute-assessment/blob/main/SETUP.md)). Use it however you'd actually work.
 
 - **Logistics context** — calls have truck/warehouse/road noise. Degrade gracefully and surface `audio_quality` rather than silently returning garbage.
 - **Latency** — aim for end-to-end inference under **500ms** on a 5-second chunk.
